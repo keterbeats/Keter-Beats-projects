@@ -38,11 +38,15 @@ footer{padding-block:34px 60px}
 <body>
 <header><h1>Keter Beats</h1><p>Beats, and the programs and games I make around them. Everything here is free.</p></header>
 <main id="list" aria-live="polite"><p id="note">Loading the list from GitHub...</p></main>
-<footer><a href="https://github.com/dmitrijnovoslavskij">All of it on GitHub</a></footer>
+<footer><a id="all" href="https://github.com/keterbeats">All of it on GitHub</a></footer>
 <script>
 // The list fills itself: every public repository of this account appears here.
 // Title, text and picture come from its README; the repository's own description wins over the README text.
-const USER='dmitrijnovoslavskij', HIDE=[USER+'.github.io'];
+// The account is read from the address of this page (name.github.io), so renaming the account breaks nothing.
+const HOST=location.hostname.toLowerCase(), USER=HOST.endsWith('.github.io')?HOST.split('.')[0]:'keterbeats';
+// Not shown: this page's own repository. More names can be added, in small letters.
+const HIDE=[USER+'.github.io',decodeURIComponent(location.pathname.split('/')[1]||'').toLowerCase()];
+document.getElementById('all').href='https://github.com/'+USER;
 const COLOURS=['#f2b84b','#7cc6b4','#ee8a6d','#a9b8f0','#c5d86d','#e7a3c8'];
 const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const web=u=>/^https?:\/\//i.test(u||'')?u:'';
@@ -60,7 +64,7 @@ function row(r,i){const e=$('article','row'),n=$('div','name'),h=$('h2',0,r.name
   const raw=`https://raw.githubusercontent.com/${USER}/${encodeURIComponent(r.name)}/${encodeURIComponent(r.branch)}/`;
   fetch(raw+'README.md').then(x=>x.ok?x.text():'').then(t=>{const m=parse(t);if(m.title&&m.title.length<40)h.textContent=m.title;if(!r.desc)p.textContent=m.text||'';if(m.img){const g=new Image;g.alt='';g.onload=()=>{c.classList.add('pic');c.append(g)};g.src=new URL(m.img.replace(/^\//,''),raw).href}}).catch(()=>{});return e}
 function show(l){const m=document.getElementById('list');m.replaceChildren(...(l.length?l.map(row):[$('p','','Nothing public here yet.')]))}
-(async()=>{const old=keep.get('repos');if(old)show(old);try{const l=await repos();if(JSON.stringify(l)!=JSON.stringify(old)){show(l);keep.set('repos',l)}}
+(async()=>{const old=keep.get('repos-'+USER);if(old)show(old);try{const l=await repos();if(JSON.stringify(l)!=JSON.stringify(old)){show(l);keep.set('repos-'+USER,l)}}
 catch(e){if(!old)document.getElementById('note').textContent='GitHub did not answer. Use the link below to see everything there.'}})();
 </script>
 <noscript><style>#note{display:none}</style></noscript>
