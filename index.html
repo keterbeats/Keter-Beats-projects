@@ -19,6 +19,8 @@ h1{font:800 clamp(3.4rem,12vw,8.5rem)/.86 Sofia,Impact,sans-serif;margin:0;lette
 header p{margin:18px 0 0;font-size:1.2rem;max-width:46ch}
 a{color:inherit;text-underline-offset:.2em}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
+#why{margin:14px 0 0;font-size:.95rem;opacity:.85}
+.row[hidden]{display:none}
 .row{display:grid;grid-template-columns:minmax(230px,300px) 1fr;background:var(--head);border-radius:10px;overflow:hidden;margin-bottom:12px}
 .name{padding:22px 22px 24px;border-left:10px solid var(--c)}
 h2{font:750 2.5rem/.95 Sofia,Impact,sans-serif;margin:0 0 6px;overflow-wrap:anywhere}
@@ -38,7 +40,7 @@ footer{padding-block:34px 60px}
 <body>
 <header><h1>Keter Beats</h1><p>Beats, and the programs and games I make around them. Everything here is free.</p></header>
 <main id="list" aria-live="polite"><p id="note">Loading the list from GitHub...</p></main>
-<footer><a id="all" href="https://github.com/keterbeats">All of it on GitHub</a></footer>
+<footer><a id="all" href="https://github.com/keterbeats">All of it on GitHub</a><p id="why"></p></footer>
 <script>
 // The list fills itself: every public repository of this account appears here.
 // Title, text and picture come from its README; the repository's own description wins over the README text.
@@ -47,6 +49,12 @@ const HOST=location.hostname.toLowerCase(), USER=HOST.endsWith('.github.io')?HOS
 // Not shown: this page's own repository. More names can be added, in small letters.
 const HIDE=[USER+'.github.io',decodeURIComponent(location.pathname.split('/')[1]||'').toLowerCase()];
 document.getElementById('all').href='https://github.com/'+USER;
+// Shown at once, also when GitHub refuses the list. "check" means: only if the repository really exists.
+const KNOWN=[
+  {name:'zoo-trapvox',title:'Zoo + TrapVox',desc:'Two free VST3 plugins for Windows that play other sounds with your voice: animals, instruments, 808s and drums.',check:true},
+  {name:'esmera',title:'Esmera',desc:'A portable, single-window DAW for Windows made for one job: recording, mixing and mastering vocals over a beat.'},
+  {name:'monkeyshoot',title:'MonkeyShoot',desc:'A free one-on-one shooter for Windows. Two monkeys, the same gun for both, and new rules every round.'}
+].map(r=>({...r,pages:true,home:'',url:`https://github.com/${USER}/${r.name}`,branch:'main'}));
 const COLOURS=['#f2b84b','#7cc6b4','#ee8a6d','#a9b8f0','#c5d86d','#e7a3c8'];
 const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const web=u=>/^https?:\/\//i.test(u||'')?u:'';
@@ -57,15 +65,16 @@ function parse(md){const o={},body=md.replace(/\r/g,'').replace(/```[\s\S]*?```/
   const i=body.match(/!\[[^\]]*\]\(\s*<?([^)\s>]+)/)||body.match(/<img[^>]+src=["']([^"']+)/i);if(i&&!/shields\.io|badge/i.test(i[1]))o.img=i[1];return o}
 async function repos(){let all=[];for(let p=1;p<6;p++){const r=await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&sort=pushed&page=${p}`);if(!r.ok)throw r.status;const d=await r.json();all=all.concat(d);if(d.length<100)break}
   return all.filter(r=>!r.private&&!HIDE.includes(r.name.toLowerCase())).map(r=>({name:r.name,desc:r.description,home:web(r.homepage),pages:r.has_pages,url:r.html_url,branch:r.default_branch,at:r.pushed_at,fork:r.fork}))}
-function row(r,i){const e=$('article','row'),n=$('div','name'),h=$('h2',0,r.name.replace(/[-_]+/g,' ')),c=$('div','clip'),p=$('p',0,r.desc||''),go=$('div','go');e.style.setProperty('--c',COLOURS[i%COLOURS.length]);
-  n.append(h,$('div','when','Updated '+new Date(r.at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+(r.fork?', a fork':'')));
+function row(r,i){const e=$('article','row'),n=$('div','name'),h=$('h2',0,r.title||r.name.replace(/[-_]+/g,' ')),c=$('div','clip'),p=$('p',0,r.desc||''),go=$('div','go');e.style.setProperty('--c',COLOURS[i%COLOURS.length]);
+  n.append(h);if(r.at)n.append($('div','when','Updated '+new Date(r.at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+(r.fork?', a fork':'')));if(r.check)e.hidden=true;
   const site=r.home||(r.pages?`https://${USER}.github.io/${encodeURIComponent(r.name)}/`:'');const link=(u,t,k)=>{const a=$('a',k,t);a.href=u;go.append(a)};
   if(site)link(site,'Open','main');link(r.url,site?'Code':'Open on GitHub',site?'':'main');n.append(go);c.append(p);e.append(n,c);
   const raw=`https://raw.githubusercontent.com/${USER}/${encodeURIComponent(r.name)}/${encodeURIComponent(r.branch)}/`;
-  fetch(raw+'README.md').then(x=>x.ok?x.text():'').then(t=>{const m=parse(t);if(m.title&&m.title.length<40)h.textContent=m.title;if(!r.desc)p.textContent=m.text||'';if(m.img){const g=new Image;g.alt='';g.onload=()=>{c.classList.add('pic');c.append(g)};g.src=new URL(m.img.replace(/^\//,''),raw).href}}).catch(()=>{});return e}
+  fetch(raw+'README.md').then(x=>{if(x.ok)e.hidden=false;return x.ok?x.text():''}).then(t=>{const m=parse(t);if(m.title&&m.title.length<40)h.textContent=m.title;if(!r.desc)p.textContent=m.text||'';if(m.img){const g=new Image;g.alt='';g.onload=()=>{c.classList.add('pic');c.append(g)};g.src=new URL(m.img.replace(/^\//,''),raw).href}}).catch(()=>{});return e}
 function show(l){const m=document.getElementById('list');m.replaceChildren(...(l.length?l.map(row):[$('p','','Nothing public here yet.')]))}
-(async()=>{const old=keep.get('repos-'+USER);if(old)show(old);try{const l=await repos();if(JSON.stringify(l)!=JSON.stringify(old)){show(l);keep.set('repos-'+USER,l)}}
-catch(e){if(!old)document.getElementById('note').textContent='GitHub did not answer. Use the link below to see everything there.'}})();
+(async()=>{const old=keep.get('repos-'+USER);show(old||KNOWN);
+try{const l=await repos();if(l.length&&JSON.stringify(l)!=JSON.stringify(old)){show(l);keep.set('repos-'+USER,l)}}
+catch(e){console.warn('List from GitHub:',e);document.getElementById('why').textContent=`Newer projects may be missing: GitHub did not give the full list (${e&&e.message||e}).`}})();
 </script>
 <noscript><style>#note{display:none}</style></noscript>
 </body>
