@@ -86,7 +86,7 @@ footer{padding-block:34px 46px;font-size:1.1rem}
 const HOST=location.hostname.toLowerCase(), USER=HOST.endsWith('.github.io')?HOST.split('.')[0]:'keterbeats';
 const link=(u,t,c)=>{const a=document.createElement('a');a.href=u;a.textContent=t;if(c)a.className=c;return a};
 document.getElementById('all').href='https://github.com/'+USER;
-const P={};document.querySelectorAll('.p[data-repo]').forEach(s=>{const n=s.dataset.repo,g=P[n.toLowerCase()]=s.querySelector('.go');g.append(link(`https://${USER}.github.io/${n}/`,'Open','main'),link(`https://github.com/${USER}/${n}`,'Code'))});
+const P={};document.querySelectorAll('.p[data-repo]').forEach(s=>{const n=s.dataset.repo,g=P[n.toLowerCase()]=s.querySelector('.go');g.append(link(`https://github.com/${USER}/${n}`,'Download','main'))});
 // When each one was last updated
 const show=l=>l.forEach(([n,d])=>{const g=P[n];if(!g)return;let w=g.querySelector('.when');if(!w){w=document.createElement('span');w.className='when';g.append(w)}w.textContent='Updated '+new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})});
 (async()=>{const K='dates-'+USER;try{show(JSON.parse(localStorage.getItem(K))||[])}catch(e){}
